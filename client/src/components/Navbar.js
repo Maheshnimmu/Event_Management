@@ -21,7 +21,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { useAuth } from '../context/AuthContext';
 import Toast from './Toast';
-
+// Remove toggle feature
 const Navbar = ({ children }) => {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
