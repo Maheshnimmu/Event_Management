@@ -28,6 +28,11 @@ const Login = () => {
         name: '',
         studentId: '',
         department: '',
+        // Club specific fields
+        description: '',
+        category: '',
+        facultyAdvisorName: '',
+        facultyAdvisorEmail: '',
     });
     const [toast, setToast] = useState({ open: false, message: '', severity: 'success' });
 
@@ -57,17 +62,35 @@ const Login = () => {
 
         try {
             if (isRegistering) {
-                const response = await axios.post('/auth/students/register', {
-                    name: formData.name,
-                    email: formData.email,
-                    password: formData.password,
-                    studentId: formData.studentId,
-                    department: formData.department
-                });
-                localStorage.setItem('token', response.data.token);
-                localStorage.setItem('user', JSON.stringify(response.data.user));
-                showToast('Registration successful!', 'success');
-                navigate('/student/dashboard');
+                if (role === 'student') {
+                    const response = await axios.post('/auth/students/register', {
+                        name: formData.name,
+                        email: formData.email,
+                        password: formData.password,
+                        studentId: formData.studentId,
+                        department: formData.department
+                    });
+                    localStorage.setItem('token', response.data.token);
+                    localStorage.setItem('user', JSON.stringify(response.data.user));
+                    showToast('Registration successful!', 'success');
+                    navigate('/student/dashboard');
+                } else if (role === 'club') {
+                    const response = await axios.post('/auth/clubs/register', {
+                        name: formData.name,
+                        email: formData.email,
+                        password: formData.password,
+                        description: formData.description,
+                        category: formData.category,
+                        facultyAdvisor: {
+                            name: formData.facultyAdvisorName,
+                            email: formData.facultyAdvisorEmail
+                        }
+                    });
+                    localStorage.setItem('token', response.data.token);
+                    localStorage.setItem('user', JSON.stringify(response.data.user));
+                    showToast('Club registration successful!', 'success');
+                    navigate('/club/dashboard');
+                }
             } else {
                 const response = await login(formData.email, formData.password, role);
                 // Store department information for department users
@@ -140,7 +163,7 @@ const Login = () => {
                         sx={{ mb: 2 }}
                     />
 
-                    {isRegistering && (
+                    {isRegistering && role === 'student' && (
                         <>
                             <TextField
                                 fullWidth
@@ -172,6 +195,60 @@ const Login = () => {
                         </>
                     )}
 
+                    {isRegistering && role === 'club' && (
+                        <>
+                            <TextField
+                                fullWidth
+                                label="Club Name"
+                                name="name"
+                                value={formData.name}
+                                onChange={handleInputChange}
+                                required
+                                sx={{ mb: 2 }}
+                            />
+                            <TextField
+                                fullWidth
+                                label="Description"
+                                name="description"
+                                value={formData.description}
+                                onChange={handleInputChange}
+                                required
+                                multiline
+                                rows={3}
+                                sx={{ mb: 2 }}
+                            />
+                            <TextField
+                                fullWidth
+                                label="Category"
+                                name="category"
+                                value={formData.category}
+                                onChange={handleInputChange}
+                                required
+                                placeholder="e.g., Technology, Cultural, Sports"
+                                sx={{ mb: 2 }}
+                            />
+                            <TextField
+                                fullWidth
+                                label="Faculty Advisor Name"
+                                name="facultyAdvisorName"
+                                value={formData.facultyAdvisorName}
+                                onChange={handleInputChange}
+                                required
+                                sx={{ mb: 2 }}
+                            />
+                            <TextField
+                                fullWidth
+                                label="Faculty Advisor Email"
+                                name="facultyAdvisorEmail"
+                                type="email"
+                                value={formData.facultyAdvisorEmail}
+                                onChange={handleInputChange}
+                                required
+                                sx={{ mb: 2 }}
+                            />
+                        </>
+                    )}
+
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                         <Button
                             type="submit"
@@ -183,7 +260,7 @@ const Login = () => {
                             {isRegistering ? 'Register' : 'Login'}
                         </Button>
 
-                        {role === 'student' && !isRegistering && (
+                        {(role === 'student' || role === 'club') && !isRegistering && (
                             <Button
                                 variant="text"
                                 onClick={() => setIsRegistering(true)}

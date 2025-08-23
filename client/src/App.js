@@ -3,7 +3,6 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { ThemeProvider as MuiThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { ThemeProvider, useTheme } from './context/ThemeContext';
 import Navbar from './components/Navbar';
 import Login from './components/Login';
 import Register from './components/Register';
@@ -15,7 +14,6 @@ import DepartmentDashboard from './components/DepartmentDashboard';
 import MyRegistrations from './components/MyRegistrations';
 import About from './components/About';
 import Home from './components/Home';
-import ThemeToggle from './components/ThemeToggle';
 
 const PrivateRoute = ({ children, allowedRoles }) => {
   const user = JSON.parse(localStorage.getItem('user'));
@@ -41,11 +39,9 @@ const RootRedirect = () => {
 };
 
 const AppContent = () => {
-  const { isDarkMode } = useTheme();
-
   const theme = createTheme({
     palette: {
-      mode: isDarkMode ? 'dark' : 'light',
+      mode: 'light',
       primary: {
         main: '#1976d2',
       },
@@ -53,8 +49,8 @@ const AppContent = () => {
         main: '#dc004e',
       },
       background: {
-        default: isDarkMode ? '#1a1a1a' : '#ffffff',
-        paper: isDarkMode ? '#2d2d2d' : '#ffffff',
+        default: '#ffffff',
+        paper: '#ffffff',
       },
     },
   });
@@ -65,7 +61,6 @@ const AppContent = () => {
       <AuthProvider>
         <Router>
           <Navbar>
-            <ThemeToggle />
           </Navbar>
           <Routes>
             <Route path="/" element={<RootRedirect />} />
@@ -115,11 +110,7 @@ const AppContent = () => {
 };
 
 function App() {
-  return (
-    <ThemeProvider>
-      <AppContent />
-    </ThemeProvider>
-  );
+  return <AppContent />;
 }
 
 export default App;

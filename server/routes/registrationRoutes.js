@@ -7,21 +7,71 @@ const { auth, checkRole } = require('../middleware/auth');
 // Register for an event (Student only)
 router.post('/:eventId', auth, checkRole(['student']), async (req, res) => {
     try {
+        console.log('Registration request received:', {
+            eventId: req.params.eventId,
+            studentId: req.user._id,
+            body: req.body
+        });
+
         const event = await Event.findById(req.params.eventId);
         if (!event) {
+            console.log('Event not found:', req.params.eventId);
             return res.status(404).json({ message: 'Event not found' });
         }
 
+        console.log('Event found:', event.eventName, 'Status:', event.status);
+
         // Check if event is still open for registration
         if (event.status !== 'upcoming') {
+            console.log('Event registration closed. Status:', event.status);
             return res.status(400).json({ message: 'Event registration is closed' });
+        }
+
+        // Validate required fields
+        if (!req.body.teamName || !req.body.teamLeaderEmail || !req.body.teamMembers) {
+            console.log('Missing required fields:', {
+                teamName: !!req.body.teamName,
+                teamLeaderEmail: !!req.body.teamLeaderEmail,
+                teamMembers: !!req.body.teamMembers
+            });
+            return res.status(400).json({
+                message: 'Missing required fields: teamName, teamLeaderEmail, teamMembers'
+            });
+        }
+
+        // Validate team members
+        if (!Array.isArray(req.body.teamMembers) || req.body.teamMembers.length === 0) {
+            console.log('Invalid team members:', req.body.teamMembers);
+            return res.status(400).json({
+                message: 'Team members must be a non-empty array'
+            });
         }
 
         // Check team size
         if (req.body.teamMembers.length > event.teamSize) {
+            console.log('Team size exceeded:', req.body.teamMembers.length, '>', event.teamSize);
             return res.status(400).json({
                 message: `Team size cannot exceed ${event.teamSize} members`
             });
+        }
+
+        // Validate each team member
+        for (let i = 0; i < req.body.teamMembers.length; i++) {
+            const member = req.body.teamMembers[i];
+            if (!member.name || !member.rollno || !member.department) {
+                console.log('Invalid team member at index', i, ':', member);
+                return res.status(400).json({
+                    message: `Team member ${i + 1} is missing required fields: name, rollno, or department`
+                });
+            }
+
+            // Validate department
+            if (!['CSE', 'IT', 'ECE', 'EEE', 'MECH', 'CIVIL'].includes(member.department)) {
+                console.log('Invalid department for member', i, ':', member.department);
+                return res.status(400).json({
+                    message: `Invalid department '${member.department}' for team member ${i + 1}. Valid departments: CSE, IT, ECE, EEE, MECH, CIVIL`
+                });
+            }
         }
 
         // Check if student is already registered
@@ -30,8 +80,11 @@ router.post('/:eventId', auth, checkRole(['student']), async (req, res) => {
             studentId: req.user._id
         });
         if (existingRegistration) {
+            console.log('Student already registered for this event');
             return res.status(400).json({ message: 'You are already registered for this event' });
         }
+
+        console.log('All validations passed, creating registration...');
 
         // Store event details for future reference
         const eventDetails = {
@@ -60,6 +113,7 @@ router.post('/:eventId', auth, checkRole(['student']), async (req, res) => {
         });
 
         await registration.save();
+        console.log('Registration saved successfully');
 
         // Update event registration count
         event.registrationsCount += 1;
@@ -72,6 +126,7 @@ router.post('/:eventId', auth, checkRole(['student']), async (req, res) => {
 
         res.status(201).json(populatedRegistration);
     } catch (error) {
+        console.error('Registration error:', error);
         if (error.code === 11000) {
             return res.status(400).json({
                 message: 'Duplicate roll numbers found in team members'
