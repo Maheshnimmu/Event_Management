@@ -17,13 +17,22 @@ mongoose.connect(process.env.MONGODB_URI)
     .then(() => console.log('Connected to MongoDB'))
     .catch((err) => console.error('MongoDB connection error:', err));
 
+// Health check endpoint for Render
+app.get('/api/health', (req, res) => {
+    res.status(200).json({
+        status: 'OK',
+        message: 'Event Management Backend is running',
+        timestamp: new Date().toISOString()
+    });
+});
+
 // Routes
 app.use('/api/students', require('./routes/studentRoutes'));
 app.use('/api/clubs', require('./routes/clubRoutes'));
 app.use('/api/departments', require('./routes/departmentRoutes'));
-app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/events', require('./routes/eventRoutes'));
 app.use('/api/registrations', require('./routes/registrationRoutes'));
+app.use('/api/auth', require('./routes/authRoutes'));
 
 // Error handling middleware
 app.use((err, req, res, next) => {

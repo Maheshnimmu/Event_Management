@@ -1,14 +1,17 @@
 import axios from 'axios';
+import { API_BASE_URL } from './api';
 
-const instance = axios.create({
-    baseURL: 'http://localhost:5001/api',
+// Create axios instance with base configuration
+const axiosInstance = axios.create({
+    baseURL: API_BASE_URL,
+    timeout: 10000,
     headers: {
-        'Content-Type': 'application/json'
-    }
+        'Content-Type': 'application/json',
+    },
 });
 
-// Add a request interceptor to add the auth token to requests
-instance.interceptors.request.use(
+// Request interceptor to add auth token
+axiosInstance.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
         if (token) {
@@ -21,4 +24,20 @@ instance.interceptors.request.use(
     }
 );
 
-export default instance; 
+// Response interceptor to handle common errors
+axiosInstance.interceptors.response.use(
+    (response) => {
+        return response;
+    },
+    (error) => {
+        if (error.response?.status === 401) {
+            // Token expired or invalid, redirect to login
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+        return Promise.reject(error);
+    }
+);
+
+export default axiosInstance; 
