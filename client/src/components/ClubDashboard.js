@@ -211,7 +211,7 @@ const ClubDashboard = () => {
             showToast(error.response?.data?.message || 'Failed to fetch registrations', 'error');
         }
     };
-
+// handle attendance change
     const handleAttendanceChange = (teamIndex, memberIndex) => {
         const newAttendanceData = [...attendanceData];
         newAttendanceData[teamIndex].members[memberIndex].isPresent =
