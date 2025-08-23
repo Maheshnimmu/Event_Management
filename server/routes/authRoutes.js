@@ -98,6 +98,79 @@ router.post('/students/register', async (req, res) => {
     }
 });
 
+// Club registration
+router.post('/clubs/register', async (req, res) => {
+    try {
+        const { email, password, name, description, category, facultyAdvisor } = req.body;
+
+        // Check if club already exists
+        const existingClub = await Club.findOne({ email });
+
+        if (existingClub) {
+            return res.status(400).json({
+                message: 'Club with this email already exists'
+            });
+        }
+
+        const club = new Club({
+            email,
+            password,
+            name,
+            description,
+            category,
+            facultyAdvisor,
+            role: 'club'
+        });
+
+        await club.save();
+
+        const token = jwt.sign({ id: club._id }, process.env.JWT_SECRET, {
+            expiresIn: '24h'
+        });
+
+        res.status(201).json({
+            token,
+            user: {
+                id: club._id,
+                email: club.email,
+                name: club.name,
+                description: club.description,
+                category: club.category,
+                facultyAdvisor: club.facultyAdvisor,
+                role: 'club'
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// Club password reset
+router.post('/clubs/reset-password', async (req, res) => {
+    try {
+        const { email, newPassword } = req.body;
+
+        // Find the club
+        const club = await Club.findOne({ email });
+
+        if (!club) {
+            return res.status(404).json({ message: 'Club not found' });
+        }
+
+        // Hash the new password
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+        // Update the password
+        club.password = hashedPassword;
+        await club.save();
+
+        res.json({ message: 'Password reset successfully' });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
 // Get current user
 router.get('/me', auth, async (req, res) => {
     try {
