@@ -59,7 +59,7 @@ const Events = () => {
                 return 'default';
         }
     };
-
+// changing after the registered succefully
     const handleRegisterClick = (event) => {
         if (!user) {
             showToast('Please login to register for events', 'info');
