@@ -8,6 +8,7 @@ const { auth } = require('../middleware/auth');
 const bcrypt = require('bcrypt');
 
 // Universal login endpoint
+// changed twice
 router.post('/login', async (req, res) => {
     try {
         const { email, password, role } = req.body;
